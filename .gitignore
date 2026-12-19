@@ -1,0 +1,21 @@
+# Віртуальні середовища
+.venv/
+.venv-*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Кеші інструментів
+.pytest_cache/
+.ruff_cache/
+
+# Локальні результати перевірок (reports/summary.txt — приклад звіту, його додано до репозиторію)
+reports/wheel-summary.txt
+reports/ci-summary.txt
+
+.vs/
+data/broken.csv
