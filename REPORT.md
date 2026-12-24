@@ -49,10 +49,23 @@
 
 ```python
 # ЛР №6: словник, значення перевіряє loader
-{"name": "Смартфон", "category": "Мобільні пристрої", "price": 18999.99, "warranty": 12, "stock": 25}
+{
+    "name": "Смартфон",
+    "category": "Мобільні пристрої",
+    "price": 18999.99,
+    "warranty": 12,
+    "stock": 25,
+}
 
 # ЛР №7: об'єкт, значення перевіряє модель
-Laptop(name='Смартфон', category='Мобільні пристрої', price=18999.99, warranty=12, stock=25, battery_reserve=250.0)
+Laptop(
+    name="Смартфон",
+    category="Мобільні пристрої",
+    price=18999.99,
+    warranty=12,
+    stock=25,
+    battery_reserve=250.0,
+)
 ```
 
 
@@ -75,6 +88,7 @@ Laptop(name='Смартфон', category='Мобільні пристрої', pr
 def price(self) -> float:
     """Повертає ціну товару в гривнях."""
     return self._price
+
 
 @price.setter
 def price(self, value: float) -> None:
@@ -101,6 +115,7 @@ def __eq__(self, other: object) -> bool:
     if not isinstance(other, Product):
         return NotImplemented
     return type(self) is type(other) and self.__dict__ == other.__dict__
+
 
 def __lt__(self, other: object) -> bool:
     """Впорядковує товари за назвою, а за рівності — за категорією."""
@@ -154,6 +169,7 @@ def support_cost(self) -> float:
     full_years = self.warranty // self.MONTHS_IN_YEAR
     return self.price * self.YEARLY_RATE * years + self.battery_reserve * full_years
 
+
 def support_cost(self) -> float:
     """Обчислює підтримку одиниці: 1,5 % ціни за рік, але не більше заданої частки ціни."""
     yearly = self.price * self.YEARLY_RATE * (self.warranty / self.MONTHS_IN_YEAR)
@@ -175,8 +191,7 @@ def support_cost(self) -> float:
 **Протокол `StockItem`.** Функції `analysis` не імпортують конкретних класів і не перевіряють тип: вони вимагають лише, щоб об'єкт мав властивості `name`, `category`, `price`, `stock` та метод `support_cost()`. Це структурний контракт (`typing.Protocol`), а не успадкування.
 
 ```python
-class StockItem(Protocol):
-    ...  # name, category, price, stock (properties) і support_cost()
+class StockItem(Protocol): ...  # name, category, price, stock (properties) і support_cost()
 ```
 
 - **Duck typing:** тест `test_analysis_works_with_any_object_that_has_the_protocol` передає в `make_summary` об'єкт класу `FakeItem`, який не успадковує `Product`, і підсумок обчислюється правильно;
