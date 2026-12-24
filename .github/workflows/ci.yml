@@ -33,14 +33,17 @@ jobs:
       - name: Format check
         run: ruff format --check .
 
-      - name: CLI smoke test
+      - name: CLI smoke test (lab 6, dictionaries)
         run: python -m kzp_lab06.cli data/input.csv reports/ci-summary.txt
 
+      - name: CLI smoke test (lab 7, objects)
+        run: python -m kzp_lab07.cli data/input.csv reports/ci-summary-lab07.txt
+
       - name: Build wheel
-        run: python -m build
+        run: python -m build --wheel
 
       - name: Upload wheel
         uses: actions/upload-artifact@v4
         with:
-          name: kzp-lab06-wheel-${{ matrix.os }}
+          name: kzp-lab07-wheel-${{ matrix.os }}
           path: dist/*.whl

@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kzp-lab06"
-version = "6.0.0"
-description = "CSV stock report for the electronics store (KZP lab 6, variant 10)"
+name = "kzp-lab07"
+version = "7.0.0"
+description = "Object model CSV stock report for the electronics store (KZP lab 7, variant 10)"
 readme = "README.md"
 requires-python = ">=3.11"
 
@@ -18,6 +18,7 @@ dev = [
 
 [project.scripts]
 kzp-lab06 = "kzp_lab06.cli:main"
+kzp-lab07 = "kzp_lab07.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

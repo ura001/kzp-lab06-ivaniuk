@@ -8,6 +8,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+.vs/
 
 # Кеші інструментів
 .pytest_cache/
@@ -16,6 +17,4 @@ dist/
 # Локальні результати перевірок (reports/summary.txt — приклад звіту, його додано до репозиторію)
 reports/wheel-summary.txt
 reports/ci-summary.txt
-
-.vs/
-data/broken.csv
+reports/ci-summary-lab07.txt
