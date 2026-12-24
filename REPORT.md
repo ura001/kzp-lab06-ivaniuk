@@ -1,4 +1,4 @@
-# Звіт до лабораторної роботи № 6
+# Звіт до лабораторної роботи № 7
 
 - **Студент:** Іванюк Юрій
 - **Група:** КІ-302
@@ -10,253 +10,247 @@
 
 ## 1. Тема, номер і варіант
 
-**Тема роботи:** Обробка даних засобами Python: читання CSV, типізовані записи, колекції, модульний пакет із CLI, тести pytest, перевірка ruff і wheel.
+**Тема роботи:** Об'єктна модель на Python: класи, властивості, спеціальні методи, `@dataclass`, підтипи, `Protocol` і модульна структура пакета.
 
-**Номер лабораторної роботи:** 6.
+**Номер лабораторної роботи:** 7.
 
 **Предметна область:** Магазин техніки.
 
-**Номер варіанта:** Варіант 10 (не змінювався протягом усього циклу робіт).
+**Номер варіанта:** Варіант 10 (не змінювався протягом усього циклу робіт): `Product` → `Laptop`, `Peripheral`; операція — `support_cost()` за гарантією; підсумок — вартість складу.
 
 **Версія Python:** 3.12.10 (вимога пакета: Python 3.11 або новіший).
 
-**Інструментарій:** pytest 9.2.0, ruff 0.17.8, build 1.6.1, setuptools 84.2.1 і wheel 0.48.0 (ізольоване середовище збірки), Git, GitHub Desktop, GitHub Actions. Версія пакета: 6.0.0.
+**Інструментарій:** pytest 9.2.0, ruff 0.17.8, build 1.6.1, setuptools 84.2.1 і wheel 0.48.0 (ізольоване середовище збірки), Git, GitHub Desktop, GitHub Actions. Версія пакета: 7.0.0.
 
 **Операційна система розробника:** Windows 11 (PowerShell, Visual Studio Code, GitHub Desktop). Перевірка в CI: ubuntu-latest, windows-latest, macos-latest.
 
 **Навчальний заклад:** Національний університет «Львівська політехніка», кафедра електронних обчислювальних машин (ЕОМ).
 
-**Репозиторій:** https://github.com/ura001/kzp-lab06-ivaniuk. Python-етап виконано в окремому репозиторії `kzp-lab06-ivaniuk`, бо потребує власних `pyproject.toml`, CI та README в корені проєкту.
+**Репозиторій:** https://github.com/ura001/kzp-lab06-ivaniuk (той самий, що й для ЛР №6; робота виконана в гілці `lab7-oop`, новий репозиторій не створювався).
 
 
-## 2. Мета роботи
+## 2. Стан до і після
 
-**Мета:** створити Python-застосунок, який читає CSV товарів магазину техніки, перетворює текстові поля на типізовані значення, будує звіт за списками, словниками й множинами та записує результат у текстовий файл. Структура розділена на модулі, помилки обробляються явно, а поведінка перевіряється через pytest.
+У ЛР №6 товар був словником `dict[str, object]`, а правила й обчислення жили в окремих функціях. У ЛР №7 товар є об'єктом `Laptop` або `Peripheral`, який сам перевіряє свої значення та знає, як обчислити вартість підтримки. CSV-поля, контрольні дані й зовнішній формат звіту не змінювались. Пакет `kzp_lab06` залишено без змін, щоб порівнювати обидві моделі на тих самих даних.
 
-**Досягнутий стан застосунку:**
-
-- пакет `kzp_lab06` із модулями `loader`, `analysis`, `reporting`, `errors`, `cli` і командою `kzp-lab06`;
-- CSV читається через `csv.DictReader` з `encoding="utf-8"` та `newline=""`; п'ять полів перетворюються на текст, `float` і `int`;
-- використано список, словник, множину та comprehensions; функція `make_summary` має типовий параметр, `*args` і `**kwargs`;
-- помилки даних — `DataError` із номером рядка, назвою поля та першопричиною (`raise ... from`), CLI повертає код 0 або 2;
-- звіт записується через `with` у UTF-8 з роздільником `\n` у детермінованому порядку;
-- 65 тестів pytest, `ruff check` і `ruff format --check` без зауважень, wheel збирається й встановлюється в чисте середовище, CI зелений на трьох ОС.
-
-
-## 3. Формат CSV
-
-**Заголовок** (англійські машинні назви, порядок стовпців довільний, зайвих і повторених немає): `name,category,price,warranty,stock`.
-
-| Поле | Тип у Python | Правило |
+| Аспект | До (ЛР №6, словники) | Після (ЛР №7, об'єкти) |
 | --- | --- | --- |
-| `name` | `str` | непорожнє, пробіли по краях видаляються |
-| `category` | `str` | непорожнє, пробіли по краях видаляються |
-| `price` | `float` | скінченне (не `nan`, не `inf`) і не від'ємне |
-| `warranty` | `int` | ціле, не від'ємне (місяці) |
-| `stock` | `int` | ціле, не від'ємне |
+| Запис товару | `dict[str, object]` | об'єкт `Laptop` або `Peripheral` |
+| Перевірка значень | одна функція в loader | `@property`-setter-и моделі; loader додає номер рядка |
+| Різна поведінка за видом товару | немає | `support_cost()` у підтипах (різні формули) |
+| Доступ до даних | `record["price"]` | `product.price` |
+| Підсумок | словник | `@dataclass(frozen=True)` `ReportSummary` (колекції — кортежі) |
+| Рівність, порядок, подання | немає | `__eq__`, `__lt__`, `__str__`, `__repr__` |
+| Аналіз | функції над словниками | функції над `Protocol` `StockItem`, без `isinstance` |
+| Звіт | текст ЛР №6 (12 рядків) | той самий текст і новий блок у кінці |
+| Тести | 65 | 190 (65 попередніх без змін і 125 нових) |
 
-**Приклад вхідного файла** `data/input.csv` (7 записів, кодування UTF-8):
+**Той самий товар у двох моделях:**
 
-```text
-name,category,price,warranty,stock
-Ноутбук ASUS,Комп'ютери,35000.50,24,15
-Ноутбук Lenovo,Комп'ютери,35000.50,24,0
-Смартфон,Мобільні пристрої,18999.99,12,25
-Миша бездротова,Периферія,850.00,12,40
-Клавіатура,Периферія,1250.00,12,1
-"Кабель HDMI, 2 м",Периферія,199.90,6,120
-Монітор AOC,Екрани,7200.00,36,8
+```python
+# ЛР №6: словник, значення перевіряє loader
+{"name": "Смартфон", "category": "Мобільні пристрої", "price": 18999.99, "warranty": 12, "stock": 25}
+
+# ЛР №7: об'єкт, значення перевіряє модель
+Laptop(name='Смартфон', category='Мобільні пристрої', price=18999.99, warranty=12, stock=25, battery_reserve=250.0)
 ```
 
-**Екранований рядок:** назва «Кабель HDMI, 2 м» містить кому, тому взята в лапки: `"Кабель HDMI, 2 м",Периферія,199.90,6,120`. Лапка всередині поля подвоюється, наприклад `"Монітор 27"" Dell"` (це перевіряє тест `test_text_field_with_comma_and_quote_is_kept`).
 
-**Правило порожнього входу:** файл лише із заголовком дає порожній список записів і звіт із нулями; повністю порожній файл (немає навіть заголовка) є помилкою `DataError`.
+## 3. Модель
 
-**Дані для перевірок за вимогами варіанта:** записів — 7 (не менше шести); дубльовані значення для множини — категорії «Периферія» (3 записи) та «Комп'ютери» (2); граничні числові записи — залишок 1 («Клавіатура») та 0 («Ноутбук Lenovo»); текстове поле з комою — «Кабель HDMI, 2 м»; порожній результат відбору перевіряється окремим тестом, де всі залишки нульові (`test_empty_selection_still_writes_report`).
+`Product` — базовий клас зі спільним станом. Конструктор лише присвоює значення через `self.name = name` тощо, а це викликає setter-и, тому перевірка діє однаково і під час створення, і під час подальших присвоєнь (`product.stock = 5`). Внутрішні поля `_name`, `_price`… записує тільки setter.
 
-**Фіксовані параметри відбору:** варіант 10 не має значень `threshold` чи `reference_date`; умова відбору — `stock > 0` (у коді `minimum_stock = 1`).
+| Властивість | Тип | Інваріант | Помилка |
+| --- | --- | --- | --- |
+| `name` | `str` | непорожній текст, пробіли по краях видаляються | `ValueError`; не `str` — `TypeError` |
+| `category` | `str` | непорожній текст, пробіли по краях видаляються | `ValueError` / `TypeError` |
+| `price` | `float` | скінченне й не від'ємне (`NaN`, `inf` відхиляються) | `ValueError`; не число або `bool` — `TypeError` |
+| `warranty` | `int` | не від'ємне ціле (місяці) | `ValueError`; не `int` або `bool` — `TypeError` |
+| `stock` | `int` | не від'ємне ціле | `ValueError` / `TypeError` |
+| `Laptop.battery_reserve` | `float` | скінченне й не від'ємне (типово 250 грн за повний рік) | `ValueError` |
+| `Peripheral.max_share` | `float` | у межах 0 < частка ≤ 1 (типово 0,10) | `ValueError` |
+
+```python
+@property
+def price(self) -> float:
+    """Повертає ціну товару в гривнях."""
+    return self._price
+
+@price.setter
+def price(self, value: float) -> None:
+    """Встановлює скінченну невід'ємну ціну."""
+    # Внутрішнє поле не викликає setter повторно й не створює рекурсію.
+    self._price = _checked_number(value, "price")
+```
+
+Після відхиленого присвоєння стан об'єкта не змінюється (`test_failed_assignment_keeps_previous_value`).
+
+**Спеціальні методи:**
+
+| Метод | Поведінка |
+| --- | --- |
+| `__str__` | коротке подання для читача: `Смартфон (Мобільні пристрої): 25 шт. по 18999.99 грн` |
+| `__repr__` | однозначне подання для розробника з назвою класу й усіма полями, включно з власними полями підтипу |
+| `__eq__` | рівність за повним станом і лише для об'єктів одного конкретного підтипу; з несумісним типом повертає `NotImplemented` |
+| `__lt__` | порядок за назвою, потім за категорією (`sorted(products)`); для інших порядків є key-функція `rank_by_stock_value` |
+| `__hash__` | відсутній: змінюваний об'єкт із власним `__eq__` не є хешованим (`hash(product)` дає `TypeError`) |
+
+```python
+def __eq__(self, other: object) -> bool:
+    """Порівнює товари одного конкретного підтипу за повним станом."""
+    if not isinstance(other, Product):
+        return NotImplemented
+    return type(self) is type(other) and self.__dict__ == other.__dict__
+
+def __lt__(self, other: object) -> bool:
+    """Впорядковує товари за назвою, а за рівності — за категорією."""
+    if not isinstance(other, Product):
+        return NotImplemented
+    return (self.name, self.category) < (other.name, other.category)
+```
 
 
-## 4. Структура модулів
+## 4. Dataclass
+
+Підсумок складу — просте значення без поведінки, тому це `@dataclass(frozen=True)`: Python сам створює `__init__`, `__repr__`, `__eq__` та `__hash__` за полями.
+
+```python
+@dataclass(frozen=True)
+class ReportSummary:
+    count: int
+    total_stock: int
+    total_stock_value: float
+    total_support_cost: float
+    categories: tuple[str, ...]
+    stock_value_by_category: tuple[tuple[str, float], ...]
+    largest_item: tuple[str, float] | None
+    largest_category: tuple[str, float] | None
+    costliest_support: tuple[str, float] | None
+```
+
+| Поле | Тип | Зміст |
+| --- | --- | --- |
+| `count` | `int` | кількість товарів у наявності (`stock > 0`) |
+| `total_stock` | `int` | сумарний залишок |
+| `total_stock_value` | `float` | вартість складу: сума `price × stock` |
+| `total_support_cost` | `float` | вартість гарантійної підтримки всього залишку: сума `support_cost() × stock` |
+| `categories` | `tuple[str, ...]` | унікальні категорії за алфавітом |
+| `stock_value_by_category` | `tuple[tuple[str, float], ...]` | вартість складу за категоріями в алфавітному порядку |
+| `largest_item`, `largest_category`, `costliest_support` | `tuple[str, float] \\| None` | найбільші значення або `None` для порожнього відбору |
+
+- **`frozen=True`** забороняє присвоєння полям (`FrozenInstanceError`), тому підсумок можна передавати, не боячись, що його змінять (`test_summary_is_immutable`);
+- усі колекції в підсумку — кортежі, інакше вкладені списки чи словники лишилися б змінюваними всередині «незмінного» об'єкта;
+- рівність і хеш генеруються за всіма полями (`test_summary_equality_and_hash_follow_fields`), а `dataclasses.replace` створює копію зі зміненим полем.
+
+
+## 5. Підтипи та протокол
+
+`Laptop` і `Peripheral` успадковують `Product` і по-різному реалізують спільну операцію `support_cost()` — вартість гарантійної підтримки однієї одиниці. Кожен підтип має власне поле, а конструктор викликає `super().__init__(...)`, щоб спільна перевірка не дублювалась.
+
+```python
+def support_cost(self) -> float:
+    """Обчислює підтримку одиниці: 3 % ціни за рік плюс резерв за кожен повний рік."""
+    years = self.warranty / self.MONTHS_IN_YEAR
+    full_years = self.warranty // self.MONTHS_IN_YEAR
+    return self.price * self.YEARLY_RATE * years + self.battery_reserve * full_years
+
+def support_cost(self) -> float:
+    """Обчислює підтримку одиниці: 1,5 % ціни за рік, але не більше заданої частки ціни."""
+    yearly = self.price * self.YEARLY_RATE * (self.warranty / self.MONTHS_IN_YEAR)
+    return min(yearly, self.price * self.max_share)
+```
+
+**Значення `support_cost()` для товарів контрольного файла `data/input.csv`** (у наявності 6 з 7 записів; «Ноутбук Lenovo» із залишком 0 у підсумок не входить):
+
+| Товар | Підтип | Гарантія, міс. | `support_cost()`, грн | Залишок | Підтримка залишку, грн |
+| --- | --- | --- | --- | --- | --- |
+| `Ноутбук ASUS` | Laptop | 24 | 2600.0300 | 15 | 39000.45 |
+| `Смартфон` | Laptop | 12 | 819.9997 | 25 | 20499.99 |
+| `Миша бездротова` | Peripheral | 12 | 12.7500 | 40 | 510.00 |
+| `Клавіатура` | Peripheral | 12 | 18.7500 | 1 | 18.75 |
+| `Кабель HDMI, 2 м` | Peripheral | 6 | 1.4992 | 120 | 179.91 |
+| `Монітор AOC` | Peripheral | 36 | 324.0000 | 8 | 2592.00 |
+| **Разом** |  |  |  |  | **62801.10** |
+
+**Протокол `StockItem`.** Функції `analysis` не імпортують конкретних класів і не перевіряють тип: вони вимагають лише, щоб об'єкт мав властивості `name`, `category`, `price`, `stock` та метод `support_cost()`. Це структурний контракт (`typing.Protocol`), а не успадкування.
+
+```python
+class StockItem(Protocol):
+    ...  # name, category, price, stock (properties) і support_cost()
+```
+
+- **Duck typing:** тест `test_analysis_works_with_any_object_that_has_the_protocol` передає в `make_summary` об'єкт класу `FakeItem`, який не успадковує `Product`, і підсумок обчислюється правильно;
+- **відсутність перевірок підтипу:** `test_analysis_never_checks_concrete_classes` перевіряє, що в коді модуля `analysis` немає `isinstance(` і `type(`;
+- **`super()` і MRO:** порядок пошуку методів — `Laptop → Product → object` для `Laptop` і `Peripheral → Product → object` для `Peripheral`; `Laptop._fields` доповнює спільні поля через `super()._fields()`;
+- **вибір підтипу:** відбувається один раз, у `loader.build_product`, за категорією («Комп'ютери» та «Мобільні пристрої» → `Laptop`, решта → `Peripheral`).
+
+
+## 6. Модулі
 
 ```text
 kzp-lab06-ivaniuk/
 ├── pyproject.toml
 ├── data/input.csv
-├── reports/summary.txt
-├── src/kzp_lab06/
+├── reports/
+│   ├── summary.txt            # звіт ЛР №6
+│   └── summary-lab07.txt      # звіт ЛР №7
+├── src/kzp_lab06/             # ЛР №6 (словники), без змін
+├── src/kzp_lab07/
 │   ├── __init__.py
 │   ├── errors.py
+│   ├── models.py
 │   ├── loader.py
 │   ├── analysis.py
 │   ├── reporting.py
 │   └── cli.py
-├── tests/
-│   ├── test_loader.py
-│   ├── test_analysis.py
-│   ├── test_reporting.py
-│   └── test_cli.py
+├── tests/                     # 190 тестів
 └── .github/workflows/ci.yml
 ```
 
 | Модуль | Призначення | Чого не робить |
 | --- | --- | --- |
-| `errors.py` | клас `DataError(ValueError)` | — |
-| `loader.py` | читає CSV (`load_records`, `parse_records`), перевіряє заголовок, перетворює й перевіряє поля | не аналізує дані й не формує звіт |
-| `analysis.py` | відбір, вартість запасу за категоріями, унікальні категорії, найбільші значення, `make_summary` | не відкриває файлів і не форматує текст |
-| `reporting.py` | `format_report` (текст) і `write_report` (запис у файл) | не читає CSV |
-| `cli.py` | аргументи, межа помилок, коди завершення, `if __name__ == "__main__":` | не містить обчислень |
+| `errors.py` | `DataError(ValueError)` | — |
+| `models.py` | `Product`, `Laptop`, `Peripheral`, `ReportSummary`, протокол `StockItem` | не читає файлів, не формує звіт |
+| `loader.py` | читає CSV (`csv.DictReader`, UTF-8), перевіряє заголовок, створює об'єкти, додає номер рядка до помилки | не аналізує дані |
+| `analysis.py` | відбір, словник за категоріями, множина, підсумок, `rank_by_stock_value`; працює через протокол | не відкриває файлів, не форматує текст, не перевіряє підтип |
+| `reporting.py` | `format_report`, контекстний менеджер `open_report`, `write_report` | не читає CSV |
+| `cli.py` | аргументи, межа помилок, коди завершення 0 і 2, `if __name__ == "__main__":` | не містить обчислень |
 
-Імпорт модулів нічого не виконує: код запуску міститься лише під `if __name__ == "__main__":` у `cli.py` (перевіряє тест `test_importing_cli_has_no_side_effects`). Усі імпорти виконуються через пакетне ім'я або відносні імпорти всередині пакета.
+Імпорт модулів нічого не виконує (`test_importing_cli_has_no_side_effects`). Модуль `reporting` містить контекстний менеджер `open_report`: він створює каталог, відкриває файл UTF-8 з роздільником `\n` і закриває його навіть тоді, коли всередині `with` виникає виняток (`test_open_report_closes_file_when_exception_is_raised`).
 
 
-## 5. Перетворення даних
+## 7. Тестування
 
-`csv.DictReader` повертає значення як рядки, тому перетворення виконується на межі входу, у `loader.py`; далі `analysis` працює вже з числами.
-
-| Поле CSV | Що читає DictReader | Результат перетворення |
+| Файл | Тестів | Що перевіряє |
 | --- | --- | --- |
-| `name`, `category` | `str` | `str` без пробілів по краях, непорожній |
-| `price` | `str`, наприклад `"35000.50"` | `float` 35000.5 |
-| `warranty` | `str`, наприклад `"24"` | `int` 24 |
-| `stock` | `str` або `None` для відсутнього значення | `int` |
+| `tests/test_models.py` | 47 | властивості та їхні setter-и (від'ємні, `NaN`, типи, межі 0 і 1), відхилене присвоєння, формули `support_cost()`, `__str__`, `__repr__`, `__eq__`, `__lt__`, хеш, `dataclass` |
+| `tests/test_oop_loader.py` | 34 | CSV → об'єкти, вибір підтипу, помилки з номером рядка й причиною, UTF-8, CRLF, порожній вхід, дубльовані рядки |
+| `tests/test_oop_analysis.py` | 16 | відбір, словник, множина, підсумок, `Protocol` і duck typing, відсутність `isinstance`, відсутність мутації |
+| `tests/test_oop_reporting.py` | 8 | повний текст звіту, порожній вхід, запис UTF-8, `open_report` під час винятку |
+| `tests/test_oop_cli.py` | 11 | коди 0 і 2, повідомлення в stderr, запуск як модуля окремим процесом |
+| `tests/test_equivalence.py` | 9 | збіг словникової та об'єктної моделей |
+| `test_loader.py`, `test_analysis.py`, `test_reporting.py`, `test_cli.py` (ЛР №6) | 28 + 18 + 8 + 11 | тести ЛР №6 без змін |
+| **Разом** | **190** | 65 попередніх і 125 нових |
 
-**Колекції в роботі.** Список — `records` (порядок і повтори зберігаються). Словник — вартість запасу за категорією (`dict[str, float]`) і словник показників `metrics`. Множина — унікальні категорії (`set[str]`, без порядку; перед виводом `sorted`).
+**Позитивні випадки:** створення `Laptop` і `Peripheral` із CSV, звіт для контрольного файла, запис і читання UTF-8.
 
-**Comprehensions.** Список: відбір у `in_stock`; множина: `unique_categories`; словник: `stock_value_by_category` і `metrics` у `make_summary`; генераторні вирази всередині `sum(...)`.
+**Граничні випадки:** `0` для ціни, гарантії та залишку; залишок `0` і `1`; `max_share` рівно `1` і `0`; неповний рік гарантії; стеля 10 % для периферії; порожній відбір; файл лише із заголовком; дубльовані рядки (рівні, але різні екземпляри); кома й лапки в тексті.
 
-```python
-def in_stock(
-    records: Iterable[dict[str, object]], minimum_stock: int = 1
-) -> list[dict[str, object]]:
-    """Повертає товари із залишком не меншим за minimum_stock (типово stock > 0)."""
-    return [record for record in records if int(record["stock"]) >= minimum_stock]
+**Негативні випадки:** від'ємні, `NaN` та нескінченні значення; значення неправильного типу (`TypeError`); хибне число в CSV; відсутній стовпець або значення; повністю порожній файл; неправильне UTF-8; відсутній файл; збіг вхідного й вихідного шляху; порівняння з несумісним типом.
 
+**Знахідка під час локального запуску.** Першого запуску `pytest` у Windows два тести завершились помилкою «Файл не є коректним UTF-8»: у них тимчасовий CSV записувався без явного `encoding`, а Windows за замовчуванням використовує cp1251. Виправлення — явний `encoding="utf-8"`; після нього `190 passed`.
 
-def stock_value_by_category(records: Iterable[dict[str, object]]) -> dict[str, float]:
-    """Обчислює вартість запасу за категоріями у стабільному (алфавітному) порядку.
-
-    Порожній список дає порожній словник, а категорія без записів не створюється.
-    """
-    items = list(records)
-    return {
-        category: sum(stock_value(record) for record in items if record["category"] == category)
-        for category in sorted(unique_categories(items))
-    }
-```
+**Результат:** `190 passed in 2.92s`, `ruff format` — «25 files left unchanged», `ruff check` — «All checks passed!», `ruff format --check` — «25 files already formatted».
 
 
-## 6. Функції
-
-`make_summary(records, *metrics, minimum_stock=1, **labels)` обчислює підсумок для товарів із залишком не менше `minimum_stock`:
-
-- **типовий параметр:** `minimum_stock: int = 1` — незмінне число, тому не створює стану між викликами;
-- **`*metrics`:** кортеж назв метрик (`price`, `warranty`, `stock`, `stock_value`), суми яких потрібні;
-- **`**labels`:** словник підписів, ключ — назва метрики; підпис до метрики, яку не запитано, і невідома метрика дають `ValueError`;
-- якщо відбір порожній, сума кожної запитаної метрики дорівнює `0.0`.
-
-**Приклад виклику** (так функцію викликає CLI) і результат для `data/input.csv`:
-
-```python
-summary = make_summary(
-    records,
-    "stock",
-    "stock_value",
-    stock="Загальний залишок, шт.",
-    stock_value="Загальна вартість запасу, грн",
-)
-# summary["count"] == 6
-# summary["metrics"] == {"Загальний залишок, шт.": 209.0,
-#                        "Загальна вартість запасу, грн": 1116845.25}
-```
-
-Поведінку перевіряють тести `test_make_summary_accepts_args_defaults_and_kwargs`, `test_make_summary_without_metrics_or_labels_uses_defaults`, `test_make_summary_minimum_stock_changes_selection`, `test_make_summary_unknown_metric_is_value_error` і `test_make_summary_of_empty_selection_keeps_metrics_at_zero`.
+*Рис. 1 — віртуальне середовище (.venv): 190 passed, ruff без зауважень*
 
 
-## 7. Алгоритм аналізу
+## 8. Порівняння звітів
 
-- **Відбір:** `in_stock` залишає записи з `stock >= 1` (тобто `stock > 0`) у вхідному порядку. «Ноутбук Lenovo» із залишком 0 відсікається, «Клавіатура» із залишком 1 (межа) залишається; з 7 записів у відборі 6.
-- **Агрегування за ключем:** `stock_value_by_category` — сума `price * stock` за кожною категорією; категорія без записів у словнику не створюється, порожній список дає порожній словник.
-- **Унікальні значення:** `unique_categories` повертає множину категорій відібраних товарів.
-- **Найбільші значення:** `most_valuable` — товар із найбільшою вартістю запасу (за рівності перший у вхідному порядку); `largest_category` — категорія з найбільшою вартістю (за рівності перша за алфавітом).
-- **Детермінований порядок:** ключі словника сортуються (`sorted`), у звіті категорії йдуть за алфавітом (порівняння за кодами символів), тому порядок рядків вхідного файла на текст не впливає (`test_format_report_does_not_depend_on_input_order`).
+Об'єктна версія друкує той самий звіт, що й словникова, і дописує в кінець блок «Гарантійна підтримка». Перші 12 рядків звіту ЛР №7 збігаються з файлом `reports/summary.txt` ЛР №6 символ у символ.
 
-**Тлумачення «найбільшої вартості запасу».** Варіант не уточнює, чи йдеться про товар, чи про категорію, тому звіт показує обидва значення.
-
-
-## 8. Обробка помилок
-
-`DataError` успадковує `ValueError`. Помилка значення містить номер рядка (рядок заголовка має номер 1, перший запис — 2) і назву поля. Першопричина зберігається через `raise ... from error`, голого `except` немає, а `except` на межі CLI перехоплює лише `DataError`.
-
-```python
-def _price(row: dict[str, str], row_number: int) -> float:
-    """Перетворює поле price на скінченне невід'ємне число."""
-    text = _text(row, "price", row_number)
-    try:
-        # Перетворення виконується на межі входу, щоб analysis працював із числами.
-        price = float(text)
-    except ValueError as error:
-        raise DataError(f"Рядок {row_number}: поле price має бути числом") from error
-    if not math.isfinite(price):
-        raise DataError(f"Рядок {row_number}: поле price має бути скінченним числом")
-    if price < 0:
-        raise DataError(f"Рядок {row_number}: поле price не може бути від'ємним")
-    return price
-```
-
-| Ситуація | Повідомлення (приклад) | Першопричина | Тест |
-| --- | --- | --- | --- |
-| Порожній файл | «Файл порожній: немає рядка заголовка» | — | `test_completely_empty_text_is_data_error` |
-| Хибний заголовок | «Некоректний заголовок CSV: бракує [stock], …» | — | `test_missing_column_is_reported_by_name`, `test_extra_column_is_rejected`, `test_duplicate_header_name_is_rejected` |
-| Відсутнє значення в рядку | «Рядок 2: поле stock відсутнє» | — | `test_missing_value_in_row_is_reported` |
-| Зайве значення в рядку | «Рядок 2: забагато значень, очікується 5» | — | `test_extra_value_in_row_is_reported` |
-| Порожнє текстове поле | «Рядок 2: поле name порожнє» | — | `test_empty_text_field_is_rejected` |
-| Хибне число | «Рядок 3: поле price має бути числом» | `ValueError` | `test_bad_price_reports_row_field_and_cause`, `test_bad_integer_fields_report_field_name` |
-| Від'ємне або нескінченне значення | «Рядок 2: поле stock не може бути від'ємним» | — | `test_negative_values_are_rejected`, `test_non_finite_price_is_rejected` |
-| Файл відсутній або це каталог | «Не вдалося прочитати файл: …» | `OSError` | `test_missing_file_is_data_error_with_os_error_cause`, `test_directory_instead_of_file_is_data_error` |
-| Не UTF-8 | «Файл не є коректним UTF-8: …» | `UnicodeDecodeError` | `test_invalid_utf8_is_data_error_with_decode_cause` |
-| Помилка запису звіту | «Не вдалося записати звіт: …» | `OSError` | `test_write_report_to_directory_is_data_error_with_cause` |
-| Вхідний і вихідний файли збігаються | «Вхідний CSV і вихідний звіт мають бути різними файлами» | — | `test_same_input_and_output_path_is_rejected_without_changing_input` |
-
-Помилки програмування (невідома метрика чи підпис у `make_summary`) є `ValueError`, а не `DataError`, бо це не помилка вхідних даних.
-
-**Коди завершення CLI:** `0` — успіх, звіт записано; `2` — очікувана помилка даних (повідомлення й причина в stderr українською в UTF-8, без traceback). Помилка аргументів командного рядка також завершується кодом 2 (поведінка `argparse`), а неочікувана помилка не маскується й дає traceback та ненульовий код.
-
-```text
-PS> python -m kzp_lab06.cli data\input.csv reports\summary.txt; echo $LASTEXITCODE
-Звіт записано: reports\summary.txt
-0
-
-PS> python -m kzp_lab06.cli data\broken.csv reports\x.txt; echo $LASTEXITCODE
-Помилка даних: Рядок 2: поле price має бути числом
-Причина: ValueError: could not convert string to float: 'дорого'
-2
-```
-
-
-*Рис. 1 — успішний запуск CLI: звіт записано, код завершення 0*
-
-
-*Рис. 2 — пошкоджений CSV (замість ціни «дорого»): повідомлення з номером рядка й причиною, код завершення 2*
-
-
-## 9. Файловий звіт
-
-**Шлях:** `reports/summary.txt` (вихідний файл завжди відрізняється від вхідного, вхідний файл не змінюється). Каталог створюється через `mkdir(parents=True, exist_ok=True)`. Запис виконується через `with path.open("w", encoding="utf-8", newline="\n")`: UTF-8, роздільник рядків `\n` на всіх ОС, числа з двома знаками після крапки.
-
-```python
-def write_report(path: Path, text: str) -> None:
-    """Створює каталог і записує звіт у файл UTF-8 з роздільником рядків \\n."""
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        # with гарантує закриття файла навіть у разі помилки запису.
-        with path.open("w", encoding="utf-8", newline="\n") as target:
-            target.write(text)
-    except OSError as error:
-        raise DataError(f"Не вдалося записати звіт: {path}") from error
-```
-
-**Повний очікуваний текст звіту** для `data/input.csv` (його ж порівнює з файлом `reports/summary.txt` тест `test_sample_input_gives_committed_report`):
+**Звіт ЛР №6** (`reports/summary.txt`, словники):
 
 ```text
 Товарів у наявності: 6
@@ -273,32 +267,47 @@ def write_report(path: Path, text: str) -> None:
   Загальна вартість запасу, грн: 1116845.25
 ```
 
-Для порожнього відбору звіт містить «Товарів у наявності: 0», «Категорії: немає» і рядки «немає даних», а метрики дорівнюють 0.00 (`test_format_report_of_empty_selection_explains_missing_data`).
+**Звіт ЛР №7** (`reports/summary-lab07.txt`, об'єкти; нові рядки — останні чотири):
+
+```text
+Товарів у наявності: 6
+Категорії: Екрани, Комп'ютери, Мобільні пристрої, Периферія
+Вартість запасу за категоріями:
+  Екрани: 57600.00
+  Комп'ютери: 525007.50
+  Мобільні пристрої: 474999.75
+  Периферія: 59238.00
+Найбільша вартість запасу товару: Ноутбук ASUS — 525007.50
+Найбільша вартість запасу категорії: Комп'ютери — 525007.50
+Показники:
+  Загальний залишок, шт.: 209.00
+  Загальна вартість запасу, грн: 1116845.25
+
+Гарантійна підтримка:
+  Вартість підтримки залишку, грн: 62801.10
+  Найдорожча підтримка одиниці: Ноутбук ASUS — 2600.03
+```
+
+| Показник (data/input.csv) | ЛР №6 | ЛР №7 | Результат |
+| --- | --- | --- | --- |
+| Товарів у наявності | 6 | 6 | збігається |
+| Категорії | Екрани, Комп'ютери, Мобільні пристрої, Периферія | ті самі | збігається |
+| Вартість складу: Екрани / Комп'ютери / Мобільні пристрої / Периферія | 57600.00 / 525007.50 / 474999.75 / 59238.00 | ті самі | збігається |
+| Найбільша вартість запасу (товар, категорія) | Ноутбук ASUS — 525007.50; Комп'ютери — 525007.50 | ті самі | збігається |
+| Загальний залишок, шт. | 209.00 | 209.00 | збігається |
+| Загальна вартість запасу, грн | 1116845.25 | 1116845.25 | збігається |
+| Вартість підтримки залишку, грн | не обчислювалась | 62801.10 | додано в ЛР №7 |
+
+**Як доведено сумісність:**
+
+- `test_object_report_starts_with_unchanged_dictionary_report` будує звіт обома моделями з одного файла й перевіряє, що новий звіт починається з точного тексту старого, а далі йде лише блок «Гарантійна підтримка»;
+- `test_committed_lab6_report_is_prefix_of_committed_lab7_report` порівнює збережені файли звітів у репозиторії;
+- `test_reports_match_on_edge_inputs` повторює порівняння на порожніх даних, нульових залишках, дублях і тексті з комою;
+- `test_numbers_match_between_dictionary_and_object_models` порівнює числові показники обох моделей;
+- `test_both_models_reject_the_same_corrupted_row` перевіряє, що обидві моделі відхиляють той самий пошкоджений рядок і називають його номер.
 
 
-## 10. Тестування
-
-| Файл | Тестів | Що перевіряє |
-| --- | --- | --- |
-| `tests/test_loader.py` | 28 | типізація, кома й лапки в тексті, пробіли, заголовок, помилкове число, відсутній стовпець і значення, від'ємні та нескінченні числа, UTF-8, CRLF, відсутній файл, незмінність вхідного файла |
-| `tests/test_analysis.py` | 18 | відбір і межа залишку, множина, словник за категоріями, порядок, порожній вхід, найбільші значення, `*args`/`**kwargs`/типовий параметр, відсутність мутації |
-| `tests/test_reporting.py` | 8 | точний текст звіту, незалежність від порядку входу, порожній відбір, запис UTF-8 з `\n`, перезапис, помилка запису |
-| `tests/test_cli.py` | 11 | код 0 і 2, повідомлення в stderr, відсутній вхід, збіг шляхів, порожні дані, запуск як модуля окремим процесом, імпорт без побічних ефектів |
-| **Разом** | **65** | pytest 9.2.0 |
-
-**Позитивні випадки:** коректні рядки, звіт для `data/input.csv`, запис і читання UTF-8 через `tmp_path`.
-
-**Крайові випадки:** порожній відбір і файл лише із заголовком, залишок 0 і 1, нульові значення, дублікати категорій, кома й лапки в тексті, рядки з різними роздільниками (CRLF).
-
-**Негативні випадки:** хибне число, відсутній стовпець, відсутнє значення в рядку, від'ємні та нескінченні значення, неправильне UTF-8, відсутній файл, помилка запису, збіг вхідного й вихідного шляхів, невідома метрика.
-
-**Результат:** `65 passed` (локально й у CI).
-
-
-*Рис. 3 — активоване віртуальне середовище (.venv): Python 3.12.10, pytest — 65 passed, ruff check — All checks passed*
-
-
-## 11. Якість та пакетування
+## 9. Інфраструктура
 
 ```text
 python -m venv .venv
@@ -306,145 +315,140 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .venv\Scripts\activate
 python -m pip install -e ".[dev]"
 python -m pytest
+ruff format .
 ruff check .
 ruff format --check .
-python -m build
+python -m build --wheel
 ```
 
-Активація `.venv` у PowerShell потребувала дозволу виконання скриптів лише для поточного вікна (`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`); політика системи при цьому не змінювалась.
-
-- **pytest:** `65 passed`.
-- **ruff:** `ruff format .` — «11 files left unchanged», `ruff check .` — «All checks passed!», `ruff format --check .` — «11 files already formatted». Конфігурація в `pyproject.toml`: довжина рядка 100, правила E, F, W, B, UP; попередження не вимикалися.
-- **Збірка:** `python -m build` створила `kzp_lab06-6.0.0.tar.gz` і `kzp_lab06-6.0.0-py3-none-any.whl`; консольна команда `kzp-lab06` визначена в `[project.scripts]`.
-- **Wheel у чистому середовищі:** у новому `.venv-wheel` без dev-залежностей встановлено конкретний файл із `dist` і запущено CLI з нього.
+- **Віртуальне середовище.** `.venv` відтворюється за `pyproject.toml`; активація в PowerShell потребувала дозволу виконання скриптів лише для поточного вікна, політика системи не змінювалась. `.venv`, `.venv-wheel`, `build`, `dist` та кеші не додаються до репозиторію (`.gitignore`).
+- **pyproject.toml:** дистрибутив `kzp-lab07` 7.0.0, пакети `kzp_lab06` і `kzp_lab07`, команди `kzp-lab06` та `kzp-lab07`, dev-залежності (pytest, ruff, build), налаштування pytest і ruff (довжина рядка 100, правила E, F, W, B, UP).
+- **Wheel:** `kzp_lab07-7.0.0-py3-none-any.whl` містить обидва пакети; він встановлений командою `pip install --no-deps` у чисте `.venv-wheel` без dev-залежностей, і з нього запущено CLI (рис. 2).
+- **Коди завершення CLI:** `0` — успіх, `2` — очікувана помилка даних (повідомлення й першопричина в stderr українською в UTF-8, без traceback).
 
 ```text
-python -m venv .venv-wheel
-.venv-wheel\Scripts\python -m pip install --no-deps dist\kzp_lab06-6.0.0-py3-none-any.whl
-.venv-wheel\Scripts\python -m kzp_lab06.cli data\input.csv reports\wheel-summary.txt
+python -m kzp_lab07.cli data\input.csv reports\summary-lab07.txt; echo $LASTEXITCODE
+Звіт записано: reports\summary-lab07.txt
+0
+
+python -m kzp_lab07.cli data\broken.csv reports\x.txt; echo $LASTEXITCODE
+Помилка даних: Рядок 2: поле price має бути числом
+Причина: ValueError: could not convert string to float: 'дуже дорого'
+2
 ```
 
-У macOS та Ubuntu замість `.venv-wheel\Scripts\python` використовується `.venv-wheel/bin/python`. Каталоги `.venv`, `.venv-wheel`, `build`, `dist`, кеші та `reports/wheel-summary.txt` не додаються до репозиторію (`.gitignore`).
+
+*Рис. 2 — збірка wheel kzp_lab07-7.0.0, встановлення у чисте .venv-wheel і запуск CLI з нього*
 
 
-*Рис. 4 — встановлення wheel у чисте середовище .venv-wheel і запуск CLI з нього*
+*Рис. 3 — успішний запуск CLI: звіт записано, код завершення 0*
 
 
-## 12. GitHub Actions
+*Рис. 4 — пошкоджений CSV (замість ціни «дуже дорого»): номер рядка, поле й першопричина, код завершення 2*
 
-Workflow `.github/workflows/ci.yml` («Python CI») запускається на push у `main` і на Pull Request та виконує на матриці **ubuntu-latest, windows-latest, macos-latest** (Python 3.12) такі кроки: встановлення `pip install -e ".[dev]"`, `python -m pytest`, `ruff check .`, `ruff format --check .`, запуск CLI (`python -m kzp_lab06.cli data/input.csv reports/ci-summary.txt`), `python -m build` і завантаження wheel як артефакту.
+**GitHub Actions.** `.github/workflows/ci.yml` («Python CI») запускається на push у `main` і на Pull Request та на матриці **ubuntu-latest, windows-latest, macos-latest** (Python 3.12) виконує: встановлення, `pytest`, `ruff check`, `ruff format --check`, запуск обох CLI (`kzp_lab06.cli`, `kzp_lab07.cli`), `python -m build --wheel` і завантаження wheel як артефакту.
 
-| ОС | Результат у Pull Request #7 | Час |
-| --- | --- | --- |
-| ubuntu-latest | Successful | 15 с |
-| windows-latest | Successful | 41 с |
-| macos-latest | Successful | 17 с |
+**Запуск Python CI #6** для Pull Request #17 (гілка `lab7-oop`; на скріншоті позначено повторний запуск, re-run): Success, тривалість 28 с, 3 завдання (Ubuntu, Windows, macOS) і 3 артефакти (`kzp-lab07-wheel-ubuntu-latest`, `kzp-lab07-wheel-windows-latest`, `kzp-lab07-wheel-macos-latest`). Усі запуски: https://github.com/ura001/kzp-lab06-ivaniuk/actions
 
-**Запуск Python CI #1:** Success, загальна тривалість 47 с, 3 артефакти (wheel для кожної ОС: `kzp-lab06-wheel-ubuntu-latest`, `kzp-lab06-wheel-windows-latest`, `kzp-lab06-wheel-macos-latest`). Усі запуски: https://github.com/ura001/kzp-lab06-ivaniuk/actions
-
-**Git-тег:** v6.0.0 (версія в `pyproject.toml` — 6.0.0): https://github.com/ura001/kzp-lab06-ivaniuk/releases/tag/v6.0.0
+**Git-тег:** v7.0.0 (версія в `pyproject.toml` — 7.0.0): https://github.com/ura001/kzp-lab06-ivaniuk/releases/tag/v7.0.0
 
 
-*Рис. 5 — Python CI #1: успішні перевірки на ubuntu-latest, windows-latest і macos-latest, 3 артефакти*
+*Рис. 5 — Python CI #6: успішні перевірки на ubuntu-latest, windows-latest і macos-latest, 3 артефакти*
 
 
-## 13. GitHub Issues і Pull Request
+## 10. GitHub Issues і Pull Request
 
-Робота виконана в гілці `lab6-python`. Pull Request #7 «Lab 6: CSV report package with CLI, tests and wheel» (https://github.com/ura001/kzp-lab06-ivaniuk/pull/7): 16 змінених файлів, усі три перевірки CI пройшли. Файл `REPORT.md` додано окремим комітом у цю ж гілку до злиття.
+Робота виконана в гілці `lab7-oop`. Pull Request #17 «Lab 7: object model with properties, dataclass and Protocol» (https://github.com/ura001/kzp-lab06-ivaniuk/pull/17): 19 змінених файлів (+1 829, −72), усі три перевірки CI пройшли, конфліктів із `main` немає. Файл `REPORT.md` додано окремим комітом у цю ж гілку до злиття.
 
 | № GitHub Issue | Зміна | Перевірка |
 | --- | --- | --- |
-| #1 завантаження | `loader.py`, `errors.py`, `data/input.csv`, `pyproject.toml`: `csv.DictReader`, UTF-8, перетворення полів, `DataError` із номером рядка | `tests/test_loader.py` (28) |
-| #2 аналіз | `analysis.py`: відбір, словник, множина, `make_summary` з `*args`/`**kwargs`/типовим параметром | `tests/test_analysis.py` (18) |
-| #3 звіт | `reporting.py`, `cli.py`, `reports/summary.txt`: детермінований звіт, запис через `with`, коди 0 і 2 | `tests/test_reporting.py` (8), `tests/test_cli.py` (11) |
-| #4 тести | 65 тестів pytest, тимчасові файли через `tmp_path`, запуск CLI окремим процесом | `65 passed` |
-| #5 якість коду | конфігурація ruff, `.gitignore`, `README.md`, збірка wheel | `ruff check`, `ruff format --check`, `python -m build`, установка wheel |
-| #6 CI | `.github/workflows/ci.yml`: матриця з трьох ОС, wheel-артефакт | Python CI #1: Success, 47 с, 3 артефакти |
-| PR #7 | пакет `kzp_lab06` із тестами, CI і документацією | локальні перевірки й CI на трьох ОС |
+| #9 модель `Product` і властивості | `models.py`: `Product`, властивості й setter-и, `__str__`, `__repr__`, `__eq__`, `__lt__` | `tests/test_models.py` |
+| #10 підтипи `Laptop` і `Peripheral` з `support_cost()` | `Laptop`, `Peripheral`: власні поля, `super()`, різні формули підтримки | `test_models.py` (формули, межі) |
+| #11 loader: CSV → об'єкти | `loader.py`: `csv.DictReader`, вибір підтипу, номер рядка й `raise ... from` | `tests/test_oop_loader.py` |
+| #12 аналіз і підсумок (Protocol, dataclass) | `analysis.py`, `StockItem`, `ReportSummary` | `tests/test_oop_analysis.py` |
+| #13 звіт і CLI | `reporting.py` (`open_report`), `cli.py`, `reports/summary-lab07.txt` | `test_oop_reporting.py`, `test_oop_cli.py` |
+| #14 тести (включно з порівнянням із ЛР №6) | 190 тестів, порівняння словникової й об'єктної моделей | `tests/test_equivalence.py`, `190 passed` |
+| #15 якість коду: ruff і wheel | конфігурація ruff, `pyproject.toml` 7.0.0, збірка wheel | `ruff check`, `ruff format --check`, встановлення wheel |
+| #16 CI і документація | `.github/workflows/ci.yml`, `README.md`, `REPORT.md` | Python CI #6: Success, 3 артефакти |
+| PR #17 | пакет `kzp_lab07`, тести, CI і документація | локальні перевірки й CI на трьох ОС |
 
 
-*Рис. 6 — GitHub Issues #1–#6 для лабораторної роботи № 6*
+*Рис. 6 — GitHub Issues #9–#16 для лабораторної роботи № 7*
 
 
-*Рис. 7 — Pull Request #7: усі три перевірки пройшли*
+*Рис. 7 — Pull Request #17: перевірки пройшли, запит готовий до злиття*
 
 
-## 14. Академічна доброчесність
+## 11. Академічна доброчесність
 
-Роботу виконано відповідно до вимог академічної доброчесності та правил кафедри ЕОМ НУ «Львівська політехніка». Інтерактивний асистент ШІ (Gemini) використовувався як технічний консультант під час проєктування пакета kzp_lab06 (loader.py, analysis.py, reporting.py, errors.py, cli.py), функції make_summary з *args/**kwargs, правил валідації з DataError, тестів pytest, конфігурації pyproject.toml і ruff та структурування звіту й відповідей на контрольні питання. Автор самостійно реалізував, адаптував і перевірив код у Visual Studio Code, PowerShell і GitHub Desktop, проконтролював проходження 65 тестів pytest, ruff check, ruff format --check і встановлення wheel у .venv-wheel, оформив Issues #1–#6, відкрив PR #7 у гілці lab6-python, перевірив успішний запуск Python CI #1 (47 с, 3 артефакти) на трьох ОС та тег v6.0.0 і повністю розумію реалізоване рішення.
+Роботу виконано відповідно до вимог академічної доброчесності та правил кафедри ЕОМ НУ «Львівська політехніка». Інтерактивний асистент ШІ (Gemini) використовувався як технічний консультант під час проєктування пакета kzp_lab07 (models.py, loader.py, analysis.py, reporting.py, errors.py, cli.py), ієрархії Product → Laptop / Peripheral з support_cost(), @dataclass(frozen=True) ReportSummary, протоколу StockItem, контекстного менеджера open_report, тестів pytest та структурування звіту й відповідей на контрольні питання. Самостійно реалізував, адаптував і перевірив код у Visual Studio Code, PowerShell і GitHub Desktop, проконтролював проходження 190 тестів pytest, ruff check, ruff format --check і перевірку wheel у .venv-wheel, оформив Issues #9–#16, відкрив PR #17 у гілці lab7-oop, перевірив успішний запуск Python CI #6 (28 с, 3 артефакти) на трьох ОС та тег v7.0.0 і повністю розумію реалізоване рішення.
 
 
-## 15. Відповіді на контрольні питання
+## 12. Відповіді на контрольні питання
 
-**1. Яку роль виконує pyproject.toml у Python-проєкті?
-pyproject.toml — єдиний файл конфігурації проєкту: він описує пакет, збірку, залежності та налаштування інструментів. pip і build читають секції [build-system] та [project], а pytest і ruff — власні секції [tool.*]. У проєкті там задано назву kzp-lab06, версію 6.0.0, requires-python >= 3.11, dev-залежності (pytest, ruff, build), команду kzp-lab06 = "kzp_lab06.cli:main", pythonpath = ["src"] для pytest і правила ruff (довжина рядка 100, E, F, W, B, UP). Локальна перевірка й CI користуються одним контрактом. Обмеження: помилка в TOML або в діапазоні версій ламає і встановлення, і збірку.
+**1. Чим клас відрізняється від екземпляра?
+Клас — шаблон, який описує стан і поведінку; екземпляр — конкретний об'єкт, створений за цим шаблоном. Клас зберігає спільні для всіх об'єктів частини (методи, константи класу), а кожен екземпляр має власний стан у __dict__. Laptop — клас, а Laptop("Смартфон", "Мобільні пристрої", 18999.99, 12, 25) — екземпляр; константи YEARLY_RATE і MONTHS_IN_YEAR належать класу, а _price і _stock — кожному екземпляру окремо. Одним описом створюється скільки завгодно незалежних об'єктів. Обмеження: зміна атрибута класу впливає на всі екземпляри, тому змінний стан слід тримати в екземплярі.
 
-**2. Навіщо створюється віртуальне середовище?
-Віртуальне середовище — ізольований набір пакетів Python для одного проєкту. Після активації команда python посилається на інтерпретатор середовища, а pip install ставить пакети лише в нього; середовище відтворюється за pyproject.toml, тому не додається до репозиторію. venv отримав pytest 9.2.0, ruff 0.17.8 і build 1.6.1, а окремий .venv-wheel без dev-залежностей довів, що wheel працює сам по собі. Активація в PowerShell потребувала Set-ExecutionPolicy -Scope Process. Залежності різних проєктів не конфліктують, а результат відтворюється. Обмеження: середовище потрібно активувати, а політика PowerShell може цьому заважати.
+**2. Яку роль виконує __init__ і що означає self?
+__init__ — ініціалізатор нового екземпляра, а self — посилання на цей екземпляр, яке Python передає першим аргументом автоматично. Після створення порожнього об'єкта Python викликає __init__, у якому код через self записує стан об'єкта. Product.__init__ виконує self.name = name, self.price = price і т. д., що викликає setter-и; Laptop.__init__ спершу викликає super().__init__(...), а потім встановлює self.battery_reserve. Один явний метод гарантує, що об'єкт створюється повністю перевіреним. Обмеження: якщо підтип забуде викликати super().__init__, базовий стан не буде створено.
 
-*3. Чому CSV-файл відкривається з newline=""?
-newline="" вимикає автоматичне перетворення роздільників рядків у текстовому режимі. Модуль csv сам визначає кінці записів і розрізняє перенесення рядка всередині лапок і між записами, тому керування роздільниками має належати йому. path.open("r", encoding="utf-8", newline="") у load_records; тест test_load_records_reads_crlf_file читає файл із \r\n. Правильно читаються CRLF і поля з переносом рядка. Обмеження: без newline="" на Windows можливі зайві порожні рядки під час запису й спотворені багаторядкові поля.
-
-**4. Які типи повертає csv.DictReader без додаткового перетворення?
-DictReader повертає для кожного рядка словник, де ключі — назви стовпців із заголовка, а значення — рядки str. Якщо в рядку менше значень, ніж у заголовку, пропущені значення дорівнюють None; зайві значення збираються списком під ключем None. Значення "850.00" стає float лише в _price; тести test_missing_value_in_row_is_reported і test_extra_value_in_row_is_reported перевіряють обидва випадки. Зручний доступ за іменем поля. Обмеження: жодних типів і перевірок, тому перетворення й валідація — це код проєкту.
-
-**5. Чому split(",") не є коректним CSV-парсером?
-split розрізає рядок за кожною комою й нічого не знає про лапки. У CSV кома всередині лапок є частиною значення, а лапка в значенні подвоюється; csv обробляє ці правила, а split — ні. Для "Кабель HDMI, 2 м",Периферія,199.90,6,120 split дав би шість частин замість п'яти; DictReader повертає назву цілою (test_text_field_with_comma_and_quote_is_kept). Стандартний модуль враховує екранування. Обмеження: потрібно відкривати файл правильно (newline="", UTF-8).
-
-**6. Як відрізняються список, словник і множина?
-Список зберігає порядок і допускає повтори, словник зіставляє ключ зі значенням, множина зберігає унікальні значення без гарантії порядку. Елементи списку доступні за індексом, значення словника — за ключем, а у множині перевіряється лише належність. records — список записів товарів; stock_value_by_category — словник {категорія: вартість}; unique_categories — множина категорій (у ній «Периферія» трапляється один раз, хоча записів три). Кожна структура підходить для свого завдання. Обмеження: порядок множини не гарантований, тому перед виводом категорії сортуються.
+**3. Для чого застосовується @property?
+@property перетворює метод на атрибут, до якого звертаються без дужок; разом із @x.setter він керує читанням і записом. Читання product.price викликає getter, а присвоєння product.price = value — setter, у якому можна перевірити значення.  Властивості name, category, price, warranty, stock, battery_reserve і max_share; product.stock = -5 дає ValueError (test_setters_reject_negative_values). Зовнішній інтерфейс залишається простим атрибутом, а правила інкапсульовано. Обмеження: за простим присвоєнням тепер ховається виконання коду.
+**4. Чому setter записує у внутрішнє поле, а не у властивість?
+Внутрішнє поле _price — звичайний атрибут, а price — властивість із setter-ом. Якщо setter виконає self.price = value, це знову викличе setter, і виникне нескінченна рекурсія (RecursionError); тому результат зберігається в self._price. У Product: @price.setter def price(self, value): self._price = _checked_number(value, "price"); getter повертає self._price. Спільна позначка _ показує, що поле внутрішнє. Обмеження: нічого не заважає записати в _price напряму й обійти перевірку, тому це лишається угодою.
  
-**7. Коли comprehension робить код зрозумілішим, а коли краще використати цикл?
-Comprehension — скорочений запис колекції для одного прозорого відбору чи перетворення. Він описує результат одним виразом, але ускладнюється вкладеними умовами, побічними ефектами й накопиченням. Відбір [record for record in records if int(record["stock"]) >= minimum_stock] у in_stock зрозумілий одразу, а розбір CSV у parse_records залишено циклом, бо там потрібні номер рядка, перевірки й обробка помилок. Коротко й без зайвих змінних. Обмеження: складний comprehension гірше читається й налагоджується за цикл.
+**5. Яку поведінку автоматично додає @dataclass?
+Декоратор @dataclass генерує за анотованими полями типові методи. Створюються __init__, __repr__ і __eq__ за полями; разом із frozen=True додається __hash__ та заборона присвоєння. ReportSummary має дев'ять полів, і без жодного написаного методу ReportSummary(2, 10, ...) == ReportSummary(2, 10, ...); repr починається з ReportSummary(count=2, total_stock=10, ...) (test_summary_repr_is_generated_by_dataclass). Менше шаблонного коду. Обмеження: автоматична рівність порівнює всі поля, а для складнішої логіки потрібні власні методи.
 
-**8. Що містять *args і **kwargs усередині функції?
-*args збирає зайві позиційні аргументи в кортеж, **kwargs — іменовані в словник. У make_summary(records, *metrics, minimum_stock=1, **labels) metrics — кортеж назв метрик, а labels — словник «метрика → підпис». Виклик make_summary(records, "stock", "stock_value", stock="Загальний залишок, шт.", stock_value="Загальна вартість запасу, грн") дає metrics == ("stock", "stock_value"); перевіряє test_make_summary_accepts_args_defaults_and_kwargs. Гнучкий набір метрик без дублювання функцій. Обмеження: сигнатура менш очевидна, тому назви метрик перевіряються явно (невідома метрика — ValueError).
+**6. Навіщо застосовується frozen=True?
+frozen=True робить екземпляр dataclass незмінним: присвоєння полю викликає FrozenInstanceError. Клас забороняє __setattr__ і __delattr__, а за збігу з eq=True генерує __hash__, тож об'єкт можна класти в множини й ключі словників. summary.count = 0 дає FrozenInstanceError (test_summary_is_immutable); підсумок можна передати з analysis у reporting без ризику змін. Підсумок — значення, а не стан. Обмеження: заморожується лише присвоєння полям, тому колекції всередині зроблено кортежами.
 
-**9. Чому змінний об'єкт небезпечний як значення за замовчуванням?
-Значення за замовчуванням обчислюється один раз під час оголошення функції й спільне для всіх викликів. Якщо це список чи словник, він накопичує зміни між викликами. Ілюстративно: def add(item, bucket=[]) зберігав би елементи між викликами. У проєкті типове значення — число minimum_stock: int = 1, яке не змінюється; для змінних значень застосовують None і створюють об'єкт у тілі функції. Незмінні типові значення безпечні. Обмеження: помилка не викликає винятку й проявляється лише у вигляді дивної поведінки.
+**7. Чим відрізняються __str__ і __repr__?
+__str__ — подання для користувача, __repr__ — однозначне подання для розробника. print і str() викликають __str__; відладчик, помилки тестів і repr() — __repr__; без __str__ Python використовує __repr__. str(product) → Смартфон (Мобільні пристрої): 25 шт. по 18999.99 грн; repr(product) → Laptop(name='Смартфон', category='Мобільні пристрої', price=18999.99, warranty=12, stock=25, battery_reserve=250.0). Читабельний вивід і зручна діагностика (test_str_is_short_and_for_readers, test_repr_contains_class_name_and_all_fields). Обмеження: repr слід оновлювати разом із новими полями.
 
-**10. Як raise ... from error зберігає першопричину?
-Конструкція raise DataError(...) from error записує початковий виняток в атрибут __cause__ нового. Обидва винятки та їхні traceback зберігаються як ланцюжок, а повідомлення нового винятку пояснює контекст. float("дорого") кидає ValueError, _price перетворює його на DataError("Рядок 2: поле price має бути числом"), CLI друкує «Причина: ValueError: …», а test_bad_price_reports_row_field_and_cause перевіряє __cause__. Діагностика не втрачає першопричини. Обмеження: from error потрібно писати явно, інакше Python лише неявно збереже __context__.
+**8. Як __eq__ має поводитися з несумісним типом?
+Для несумісного типу __eq__ повертає спеціальне значення NotImplemented, а не False і не виняток. Python тоді пробує зворотний __eq__ другого операнда, а якщо й той не знає, порівнює за тотожністю, і == дає False. product.__eq__("Ноутбук") is NotImplemented, а product != "Ноутбук" істинне; об'єкти різних підтипів із однаковим станом також не рівні (test_same_state_in_different_subtypes_is_not_equal). Порівняння залишається симетричним і розширюваним. Обмеження: об'єкт із власним __eq__ стає нехешованим, якщо не визначити __hash__.
 
-**11. Чому завантаження, аналіз і запис звіту розділяються на модулі?
-Модуль — файл із пов'язаними функціями; кожен має одну відповідальність. loader читає й перевіряє дані, analysis обчислює, reporting форматує й записує, cli керує запуском; модулі не заходять у чужі обов'язки. analysis тестується на списках без файлів (test_analysis.py), loader — через StringIO, а format_report — зі словником. Кожну частину можна тестувати й замінювати окремо. Обмеження: більше файлів і потреба тримати чіткі межі.
+**9. Коли сортування через key краще за реалізацію __lt__?
+__lt__ задає один «природний» порядок типу, а key — порядок для конкретного випадку. sorted(items) використовує __lt__, а sorted(items, key=...) — задане правило, не змінюючи клас. __lt__ у Product впорядковує за назвою й категорією, а rank_by_stock_value застосовує key=lambda item: (-stock_value(item), item.name), щоб найдорожчі запаси йшли першими.  Різних порядків може бути багато без зміни класу. Обмеження: __lt__ має бути узгоджений із __eq__, інакше впорядкування буде неочікуваним.
 
-**12. Яку гарантію дає with під час роботи з файлом?
-Контекстний менеджер with гарантує виклик закриття файла після завершення блоку. Закриття відбувається і за нормального виходу, і коли всередині блоку виникає виняток. У write_report запис виконується в with path.open("w", encoding="utf-8", newline="\n") as target:; помилку запису перехоплює except OSError і перетворює на DataError. Немає витоку дескрипторів. Обмеження: with не скасовує вже записаних даних, тож у разі збою файл може лишитися частково записаним.
+**10. Яку роль виконує super()?
+super() повертає проксі, який передає виклик наступному класу в ланцюжку успадкування. Метод підтипу виконує власну частину й делегує спільну частину базовому класу, не називаючи його напряму. Laptop.__init__ викликає super().__init__(name, category, price, warranty, stock), тож перевірку спільних полів виконує лише Product; Laptop._fields повертає (*super()._fields(), ("battery_reserve", ...)). Немає дублювання коду, а зміна бази автоматично діє на підтипи. Обмеження: треба послідовно викликати super() у кожному класі ланцюжка.
+
+**11. Що таке MRO і чому його потрібно враховувати?
+MRO (method resolution order) — порядок, у якому Python шукає метод по класах. Порядок будується за алгоритмом C3 і доступний як Class.__mro__; super() рухається саме за ним. Для Laptop це Laptop → Product → object, для Peripheral — Peripheral → Product → object; Protocol StockItem у MRO не входить, бо дає структурний, а не успадкований контракт. У проєкті одинарне успадкування, тому MRO простий. Обмеження: у множинному успадкуванні порядок баз впливає на те, чий метод буде викликано.
+
+**12. Що означає качина типізація?
+Качина типізація — підхід, за якого важлива поведінка об'єкта, а не його клас: «якщо ходить як качка і крякає як качка, це качка».  Код просто викликає потрібні атрибути й методи; якщо вони є, об'єкт підходить, а перевірка класу не потрібна. make_summary приймає і Laptop, і Peripheral, і тестовий FakeItem, який не успадковує Product, бо всі мають name, category, price, stock та support_cost(). Гнучкість і нижча зв'язність. Обмеження: помилку виявить лише виконання або статичний аналізатор, тому контракт описано Protocol і перевірено тестами.
+
+**13. Яку проблему розв'язує Protocol?
+typing.Protocol описує структурний контракт: який набір атрибутів і методів має мати об'єкт. Клас відповідає протоколу, якщо має потрібні члени, і при цьому не мусить його успадковувати; відповідність перевіряють статичні аналізатори. StockItem вимагає name, category, price, stock і support_cost(); функції analysis оголошують параметри типу StockItem і не знають про Laptop чи Peripheral. Явна документація контракту без залежності від ієрархії. Обмеження: під час виконання контракт нічого не примушує (без runtime_checkable), а mypy у проєкті не запускається.
+
+**14. Чому analysis не повинен перевіряти кожен конкретний підтип?
+Перевірки на кшталт isinstance(item, Laptop) розкидають знання про підтипи по всьому коду. Різницю між підтипами приховано в методі support_cost(), і функції аналізу викликають його однаково для будь-якого об'єкта. total_support_cost сумує item.support_cost() * item.stock для Laptop і Peripheral без розгалужень; test_analysis_never_checks_concrete_classes перевіряє, що в модулі немає isinstance( і type(. Новий підтип не вимагає змін в аналізі. Обмеження: усі підтипи мають дотримуватися спільного контракту.
+
+**15. Де має виконуватися перетворення словника на об'єкт?
+Перетворення виконується на межі входу, у loader, а не в аналізі чи звіті. Loader читає рядок CSV як словник DictReader, перетворює текст на числа, обирає підтип за категорією й створює об'єкт; помилку властивості доповнює номером рядка. loader.build_product створює Laptop або Peripheral і перехоплює ValueError моделі, перетворюючи його на DataError("Рядок 2: поле stock не може бути від'ємним") через raise ... from error. Далі код працює лише з об'єктами, які вже коректні. Обмеження: loader знає про відповідність категорій підтипам.
+
+**16. Чому модулі не повинні запускати CLI під час імпорту?
+Імпорт має лише оголошувати функції та класи й не повинен мати побічних ефектів. Код запуску міститься під if __name__ == "__main__":, тому він виконується лише під час запуску модуля, а не під час import. cli.py закінчується if __name__ == "__main__": raise SystemExit(main()); test_importing_cli_has_no_side_effects запускає import kzp_lab07.cli окремим процесом і перевіряє порожній вивід та код 0. Модуль безпечно імпортувати з тестів та інших модулів. Обмеження: точку входу потрібно явно відділяти від логіки.
  
+**17. Які властивості об'єктів перевіряються тестами?
+Тести перевіряють інваріанти, спеціальні методи, поведінку підтипів і незмінність. Кожна властивість перевіряється на допустимі значення, граничні значення, неправильні значення та тип; окремо перевіряються рівність, порядок, подання й dataclass. test_setters_reject_negative_values, test_price_rejects_non_finite_values, test_setters_reject_wrong_types, test_failed_assignment_keeps_previous_value, test_equal_objects_of_same_type_and_state, test_sorted_orders_by_name_then_category, test_summary_is_immutable. Тести фіксують правила моделі й захищають від регресій. Обмеження: вони перевіряють лише описані випадки.
 
-**13. Чому звіт має формуватися в детермінованому порядку?
-Детермінований звіт — той, що для однакових даних завжди має однаковий текст. Множина не має порядку, а порядок словника залежить від вставлення, тому ключі явно сортуються перед виводом. format_report виводить категорії через sorted, тест test_format_report_does_not_depend_on_input_order порівнює прямий і зворотний порядок входу, а test_sample_input_gives_committed_report порівнює звіт із reports/summary.txt. Тести й порівняння файлів стають відтворюваними. Обмеження: рядки сортуються за кодами символів, а не за правилами української абетки.
+**18. Для чого потрібні pytest, ruff і wheel?
+pytest перевіряє поведінку, ruff — стиль і типові помилки та форматування, а wheel — готовий до встановлення пакет. python -m pytest запускає тести, ruff check і ruff format --check аналізують код без змін файлів, python -m build --wheel створює .whl, який встановлюють без вихідників. Результат: 190 passed, «All checks passed!», kzp_lab07-7.0.0-py3-none-any.whl, встановлений у чисте .venv-wheel з успішним запуском CLI. Кожен інструмент ловить свій клас помилок. Обмеження: зелений pytest не доводить, що пакет збереться чи відформатований коректно.
 
-**14. Які випадки повинні бути перевірені для порожнього CSV?
-Порожній вхід має кілька різних випадків, і кожен має мати визначену поведінку. Файл лише із заголовком — порожній список і звіт із нулями; повністю порожній файл — DataError; усі залишки нульові — порожній відбір; відсутній файл і хибний заголовок — DataError.
-test_header_only_file_gives_empty_list, 
-test_completely_empty_text_is_data_error, 
-test_empty_selection_still_writes_report, test_header_only_input_writes_report_with_zeros, test_missing_file_is_data_error_with_os_error_cause. Явні правила виключають мовчазні хибні звіти. Обмеження: треба підтримувати правила в README й REPORT.
+**19. Які крайові випадки має містити тестовий набір?
+Крайові випадки — значення на межі допустимого та нетипові входи. Потрібно перевірити нуль і межі діапазонів, порожній вхід, дублікати, пошкоджені й відсутні дані та особливості середовища. Нульові ціна, гарантія та залишок; залишок 0 і 1; max_share 0 і 1; стеля 10 %; файл лише із заголовком і повністю порожній файл; дубльовані рядки; кома й лапки в тексті; неправильне UTF-8; збіг вхідного й вихідного шляху. Запуск у Windows виявив тести без явного encoding, які на Linux проходили. Набір ловить помилки до користувача. Обмеження: повного переліку випадків не існує, його доповнюють за мірою знайдених дефектів.
 
-**15. Чим тест поведінки відрізняється від перевірки внутрішньої реалізації?
-Тест поведінки перевіряє зовнішній результат (значення, текст, код завершення), а не те, як він отримується. Такий тест викликає публічну функцію й порівнює результат, тому внутрішній рефакторинг його не ламає. test_make_summary_accepts_args_defaults_and_kwargs перевіряє значення summary["metrics"], а не приватні _price чи _text;
- test_corrupted_csv_returns_nonzero_and_explains перевіряє код 2 і stderr. Тести витримують зміни реалізації. Обмеження: помилка в глибині виявляється менш точно.
-
-**16. Які файли знаходить pytest?
-За замовчуванням pytest збирає файли test_*.py і *_test.py, а в них функції test_* (і методи класів Test*). Каталоги задає testpaths = ["tests"] у pyproject.toml, а pythonpath = ["src"] дозволяє імпортувати пакет без встановлення. У проєкті збираються tests/test_loader.py, test_analysis.py, test_reporting.py, test_cli.py — разом 65 тестів; для тимчасових файлів і перехоплення виводу застосовано фікстури tmp_path і capsys. Нові тести підхоплюються без реєстрації. Обмеження: файл чи функція з іншою назвою мовчки не потрапляють до запуску.
-
-**17. Які перевірки виконує ruff?
-ruff check — лінтер, ruff format --check — перевірка форматування без зміни файлів. Лінтер застосовує вибрані правила: E і W (стиль PEP 8), F (помилки Pyflakes, наприклад невикористані імпорти), B (типові пастки bugbear), UP (застарілий синтаксис); довжина рядка — 100. Результат: «All checks passed!» і «11 files already formatted»; ці самі команди виконує CI. Швидка й однакова перевірка стилю та типових помилок. Обмеження: ruff не доводить правильності логіки, це завдання тестів.
- 
-**18. Які коди завершення має CLI для успіху та очікуваної помилки?
-Код завершення — число, яке процес повертає операційній системі: 0 означає успіх, ненульове — помилку. main повертає 0 після запису звіту й 2 після перехопленого DataError; повідомлення йде в stderr, а неочікувана помилка не маскується. Приклад. Для data/input.csv код 0, для data/broken.csv з ціною «дорого» код 2 і текст «Помилка даних: Рядок 2: поле price має бути числом»; перевіряють test_success_returns_zero_and_writes_report і test_corrupted_csv_returns_nonzero_and_explains. Скрипти й CI відрізняють успіх від помилки. Обмеження: argparse також повертає 2 для хибних аргументів, тому код 2 не розрізняє ці два випадки.
-
-**19. Чому в CI запускаються і тести, і аналізатор, і пакетування?
-Кожна перевірка ловить свій клас помилок, і жодна не замінює інші. pytest перевіряє поведінку, ruff — стиль і типові помилки, python -m build — що пакет збирається в wheel; матриця з трьох ОС додає перевірку шляхів, кодувань і роздільників рядків. У Python CI #1 усі три завдання (ubuntu, windows, macOS) пройшли за 47 с і створили три wheel-артефакти. Помилки в конфігурації пакета або на іншій ОС не лишаються непоміченими. Обмеження: зелений CI не замінює локальних перевірок.
-
-**20. Які дані та результати потрібно задекларувати в REPORT?
-REPORT має зробити роботу відтворюваною для перевіряльника. Потрібно вказати: параметри відбору (threshold, reference_date або їх відсутність), формат CSV, правило порожнього входу, приклад вхідних даних і повний звіт, помилки та коди завершення, команди й версії, результати pytest, ruff, wheel і CI, посилання на PR, артефакти й тег, інформацію про ШІ. Для варіанта 10 параметрів threshold і reference_date немає (умова stock > 0); у розділах 3, 9, 8 і 11 наведено CSV, повний звіт, коди 0 і 2 та команди. Результат можна повторити. Обмеження: звіт потрібно оновлювати разом із кодом.
+**20. Які результати потрібно задекларувати в REPORT?
+REPORT має зробити роботу відтворюваною й перевірюваною. Потрібно вказати предметну область, варіант, ОС і версію Python, зв'язок із попередньою роботою, модель і її правила, підтипи та формули, формат звіту, докази сумісності, тести, команди та результати pytest, ruff, wheel, CLI й CI, таблицю Issues, посилання на PR, артефакти й тег, а також інформацію про ШІ. У розділах 2–10 наведено порівняння моделей, правила властивостей, формули support_cost(), обидва повні звіти, коди завершення 0 і 2, результати 190 passed, wheel і Python CI #6. Звіт можна повторити. Обмеження: його потрібно оновлювати разом із кодом.
 
 
 
-## 16. Висновки
+## 13. Висновки
 
-У результаті лабораторної роботи №6 (Варіант №10 — «Магазин техніки») створено Python-пакет `kzp_lab06`, який читає CSV через `csv.DictReader` з UTF-8, перетворює поля на типізовані значення, обчислює відбір, вартість запасу за категоріями та унікальні категорії за допомогою списків, словників, множин і comprehensions та записує детермінований текстовий звіт через `with`. Завантаження, аналіз, звіт і CLI розділено на модулі, помилки даних виводять номер рядка, назву поля й першопричину (`raise ... from`), CLI повертає коди 0 і 2. Пройдено 65 тестів pytest, `ruff check` і `ruff format --check`, wheel збирається й встановлюється в чисте середовище, Python CI зелений на ubuntu-latest, windows-latest і macos-latest.
+У результаті лабораторної роботи №7 (Варіант №10 — «Магазин техніки») словникові записи ЛР №6 перетворено на об'єктну модель: базовий клас `Product` із властивостями та setter-валідацією, підтипи `Laptop` і `Peripheral` з різними формулами `support_cost()`, спеціальні методи `__str__`, `__repr__`, `__eq__`, `__lt__`, незмінний підсумок `@dataclass(frozen=True)` і протокол `StockItem`, через який модуль `analysis` працює без перевірок конкретного підтипу. Loader створює об'єкти з CSV й додає до помилок номер рядка та першопричину. Зовнішній звіт ЛР №6 збережено (перші 12 рядків збігаються символ у символ), а в кінець дописано блок гарантійної підтримки. Пройдено 190 тестів, `ruff check` і `ruff format --check`, wheel збирається й встановлюється в чисте середовище, Python CI зелений на ubuntu-latest, windows-latest і macos-latest.
 
-Модулі `loader`, `analysis` і `reporting` та накопичений набір тестів стануть основою для наступної роботи, де ці обчислення можна перенести на класи, `@property`, `@dataclass` і спеціальні методи.
+Об'єктна модель, незмінні підсумки та контекстний менеджер `open_report` стануть основою для наступної роботи: об'єкти можна розширити власним зберіганням, контекстними менеджерами та іншими ідіомами Python.
